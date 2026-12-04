@@ -88,6 +88,7 @@ allowedTools:
   - update_attribute
   - update_dashboard
   - update_dsn
+  - update_inbox_items
   - update_issue
   - update_metric_monitor
   - update_project
