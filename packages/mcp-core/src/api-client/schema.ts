@@ -2744,8 +2744,6 @@ export const InboxItemSchema = z.object({
   eventTypes: z.array(z.string()),
   eventCount: z.number(),
   unreadEventCount: z.number(),
-  latestEvent: InboxEventSchema,
   isUnread: z.boolean(),
   lastActivityAt: z.string(),
-  lastReadAt: z.string().nullable(),
 });
