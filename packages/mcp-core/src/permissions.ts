@@ -64,7 +64,7 @@ const SCOPE_HIERARCHY: Record<Scope, Set<Scope>> = {
   "alerts:read": new Set(["alerts:read"]),
   "alerts:write": new Set(["alerts:read", "alerts:write"]),
 
-  // Inbox scopes are explicit in Sentry: write does not imply read.
+  // Inbox scopes
   "inbox:read": new Set(["inbox:read"]),
   "inbox:write": new Set(["inbox:write"]),
 
