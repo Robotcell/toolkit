@@ -28,7 +28,7 @@ export type Scope =
   | "alerts:read" // Read alert rules
   | "alerts:write" // Create/update/delete alert rules (includes read)
   | "inbox:read" // Read the user's personal Inbox
-  | "inbox:write" // Mark or remove personal Inbox items (does not include read)
+  | "inbox:write" // Mark or archive personal Inbox items (does not include read)
   | "project:releases"; // Access release endpoints
 
 /**
@@ -127,7 +127,8 @@ export const SCOPE_DESCRIPTIONS: Record<Scope, string> = {
   "alerts:read": "View alert rules",
   "alerts:write": "Create, modify, and delete alert rules",
   "inbox:read": "View your personal Inbox",
-  "inbox:write": "Mark and remove items in your personal Inbox",
+  "inbox:write":
+    "Mark items read or unread and archive them in your personal Inbox",
   "project:releases": "Access release information",
 };
 
