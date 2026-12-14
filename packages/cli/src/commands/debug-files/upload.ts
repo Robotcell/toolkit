@@ -56,7 +56,7 @@ import {
   createUploadProgressReporter,
   logFoundDebugFiles,
 } from "../../lib/dif/upload-progress.js";
-import { appendWasmSourceMap } from "../../lib/dif/wasm-sourcemap.js";
+import { appendDebugFile } from "../../lib/dif/wasm-sourcemap.js";
 import { choiceParser, parseText } from "../../lib/completion-target.js";
 import { ContextError } from "../../lib/errors.js";
 import {
@@ -304,15 +304,7 @@ function buildDifList(
   const { includeSources, il2cppMapping } = options;
   const difs: DebugFileUpload[] = [];
   for (const file of prepared) {
-    difs.push({
-      name: basename(file.path),
-      debugId: file.debugId,
-      ...(file.codeId ? { codeId: file.codeId } : {}),
-      ...(file.shaderGroup ? { shaderGroup: file.shaderGroup } : {}),
-      content: file.content,
-    });
-
-    appendWasmSourceMap(difs, file);
+    appendDebugFile(difs, file);
 
     if (il2cppMapping) {
       appendIl2cppMapping(difs, file);
