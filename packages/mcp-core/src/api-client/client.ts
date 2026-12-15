@@ -165,7 +165,7 @@ import {
   ExternalIssueListSchema,
   ExternalIssueSchema,
   FlamegraphSchema,
-  InboxEventResponseSchema,
+  InboxEventSchema,
   InboxItemSchema,
   IssueActivityListResponseSchema,
   IssueAlertRuleListSchema,
@@ -5062,12 +5062,9 @@ export class SentryApiService {
       apiPath`/organizations/${organizationSlug}/inbox/${itemId}/events/`,
       query,
     );
-    const events = serializedList(InboxEventResponseSchema).parse(
-      await readJsonResponse(response),
-    );
     return {
-      events: events.map(({ data, ...event }) =>
-        data.prUrls?.length ? { ...event, prUrls: data.prUrls } : event,
+      events: serializedList(InboxEventSchema).parse(
+        await readJsonResponse(response),
       ),
       nextCursor: nextPageCursor(response),
     };
