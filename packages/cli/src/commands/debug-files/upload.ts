@@ -56,9 +56,10 @@ import {
   createUploadProgressReporter,
   logFoundDebugFiles,
 } from "../../lib/dif/upload-progress.js";
-import { appendDebugFile } from "../../lib/dif/wasm-sourcemap.js";
+import { debugFileUploads } from "../../lib/dif/wasm-sourcemap.js";
 import { choiceParser, parseText } from "../../lib/completion-target.js";
 import { ContextError } from "../../lib/errors.js";
+import { mapBounded } from "../../lib/fan-out.js";
 import {
   colorTag,
   mdKvTable,
@@ -67,6 +68,7 @@ import {
 import { CommandOutput } from "../../lib/formatters/output.js";
 import { getAuthToken } from "../../lib/db/auth.js";
 import { logger } from "../../lib/logger.js";
+import { CONCURRENCY_LIMIT } from "../../lib/scan/constants.js";
 import {
   type ResolvedTarget,
   resolveTargetSlugs,
@@ -297,14 +299,19 @@ function appendIl2cppMapping(difs: DebugFileUpload[], file: PreparedDif): void {
  * debug info; files not present locally are skipped. A bundle is only added
  * when it contains at least one source file.
  */
-function buildDifList(
+async function buildDifList(
   prepared: PreparedDif[],
   options: { includeSources: boolean; il2cppMapping: boolean },
-): DebugFileUpload[] {
+): Promise<DebugFileUpload[]> {
   const { includeSources, il2cppMapping } = options;
+  const uploads = await mapBounded(
+    prepared,
+    debugFileUploads,
+    CONCURRENCY_LIMIT,
+  );
   const difs: DebugFileUpload[] = [];
-  for (const file of prepared) {
-    appendDebugFile(difs, file);
+  for (const [index, file] of prepared.entries()) {
+    difs.push(...(uploads[index] ?? []));
 
     if (il2cppMapping) {
       appendIl2cppMapping(difs, file);
@@ -794,7 +801,7 @@ export const uploadCommand = buildCommand({
       },
     );
     const difs = dedupeDifs(
-      buildDifList(prepared, {
+      await buildDifList(prepared, {
         includeSources: Boolean(flags["include-sources"]),
         il2cppMapping: Boolean(flags["il2cpp-mapping"]),
       }),
